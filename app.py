@@ -35,11 +35,15 @@ def style(fig, height=340, pct_axis=None):
     fig.update_layout(
         template="plotly_white", height=height, margin=dict(l=10, r=10, t=40, b=10),
         font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif", color="#191919"),
-        title_font=dict(size=15), legend=dict(orientation="h", y=-0.2, title=None),
+        title_font=dict(size=15),
         hoverlabel=dict(bgcolor="white"), bargap=0.35, bargroupgap=0.06,
     )
     fig.update_xaxes(gridcolor="#e7e7e7", linecolor="#c2c2c2", title_font_color="#666666")
     fig.update_yaxes(gridcolor="#e7e7e7", linecolor="#c2c2c2", title_font_color="#666666")
+    # Legend goes between title and plot: below the plot it covers the axis labels when they rotate.
+    if len(fig.data) > 1:
+        fig.update_layout(margin_t=75, title=dict(y=1, yref="container", yanchor="top", pad_t=12),
+                          legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom", title=None))
     # Extra headroom above 100% so "outside" value labels (e.g. "100%") are never clipped.
     # Sideways, that needs a fixed pixel margin: a % headroom shrinks with the chart, the label doesn't.
     if pct_axis == "x":

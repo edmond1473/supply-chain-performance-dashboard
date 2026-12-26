@@ -65,6 +65,8 @@ sign that the dataset is simulated. The assumptions are therefore adjustable wit
 
 ## Dashboard
 
+![Dashboard: delivery performance tab](assets/dashboard_delivery.jpg)
+
 The Streamlit app has four tabs:
 
 - **Delivery performance:** KPI cards, late rate by shipping mode, promised vs. actual days, monthly trend, and late rate by region
@@ -73,6 +75,8 @@ The Streamlit app has four tabs:
 - **Findings & recommendations**
 
 All four tabs can be filtered by month range, market, shipping mode, and customer segment.
+
+![Dashboard: what-if tab](assets/dashboard_what_if.jpg)
 
 ## How to run
 
@@ -133,7 +137,7 @@ python src/analysis.py
 │   ├── metrics.py         # KPI definitions (single source of truth)
 │   └── analysis.py        # prints the findings above, with a sanity check on the "late" definition
 ├── data/processed/        # cleaned parquet files (+ Excel export for Power BI)
-└── assets/                # chart images
+└── assets/                # chart images and dashboard screenshots
 ```
 
 ## Method notes
