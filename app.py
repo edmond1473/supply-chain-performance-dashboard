@@ -41,12 +41,22 @@ def style(fig, height=340, pct_axis=None):
     fig.update_xaxes(gridcolor="#e7e7e7", linecolor="#c2c2c2", title_font_color="#666666")
     fig.update_yaxes(gridcolor="#e7e7e7", linecolor="#c2c2c2", title_font_color="#666666")
     # Extra headroom above 100% so "outside" value labels (e.g. "100%") are never clipped.
+    # Sideways, that needs a fixed pixel margin: a % headroom shrinks with the chart, the label doesn't.
     if pct_axis == "x":
+        fig.update_layout(margin_r=45)
         fig.update_xaxes(tickformat=".0%", range=[0, 1.15], tickvals=[0, .25, .5, .75, 1])
     if pct_axis == "y":
         fig.update_yaxes(tickformat=".0%", range=[0, 1.12], tickvals=[0, .25, .5, .75, 1])
     fig.update_traces(cliponaxis=False, selector=dict(type="bar"))
     return fig
+
+
+def kpi_row(cards):
+    """Row of KPI cards that wraps on narrow screens instead of cutting numbers off ("65,…").
+    Each card is (label, value) or (label, value, delta); a falling delta is shown as good."""
+    row = st.container(horizontal=True, gap="medium")
+    for card in cards:
+        row.metric(*card, delta_color="inverse", width="content")
 
 
 orders_all, lines_all = load()
@@ -84,13 +94,14 @@ st.caption("DataCo Global · 180k order lines · 65k orders · Jan 2015 – Jan 
            "Question: are we delivering on time, where does it break, and what should we fix first?")
 
 k = headline_kpis(orders, lines)
-c = st.columns(6)
-c[0].metric("Orders", f"{k['orders']:,}")
-c[1].metric("On-time delivery", f"{k['on_time_rate']:.1%}")
-c[2].metric("Late delivery", f"{k['late_rate']:.1%}")
-c[3].metric("Avg delay (late orders)", f"{k['avg_delay_when_late']:.1f} days")
-c[4].metric("Sales", f"${k['sales'] / 1e6:,.1f}M")
-c[5].metric("Profit margin", f"{k['margin']:.1%}")
+kpi_row([
+    ("Orders", f"{k['orders']:,}"),
+    ("On-time delivery", f"{k['on_time_rate']:.1%}"),
+    ("Late delivery", f"{k['late_rate']:.1%}"),
+    ("Avg delay (late orders)", f"{k['avg_delay_when_late']:.1f} days"),
+    ("Sales", f"${k['sales'] / 1e6:,.1f}M"),
+    ("Profit margin", f"{k['margin']:.1%}"),
+])
 
 tab1, tab2, tab3, tab4 = st.tabs(["🚚 Delivery performance", "🧪 What-if: realistic promises",
                                   "💰 Profitability", "📝 Findings & recommendations"])
@@ -159,11 +170,11 @@ with tab2:
                    for i, m in enumerate(MODE_ORDER)}
 
     table, before, after = promise_what_if(orders, new_promise)
-    a, b, d = st.columns(3)
-    a.metric("Late rate today", f"{before:.1%}")
-    b.metric("Late rate with new promises", f"{after:.1%}", f"{(after - before) * 100:+.1f} pts",
-             delta_color="inverse")
-    d.metric("Orders moved to on-time", f"{int(round((before - after) * len(shipped(orders)))):,}")
+    kpi_row([
+        ("Late rate today", f"{before:.1%}"),
+        ("Late rate with new promises", f"{after:.1%}", f"{(after - before) * 100:+.1f} pts"),
+        ("Orders moved to on-time", f"{int(round((before - after) * len(shipped(orders)))):,}"),
+    ])
 
     table["shipping_mode"] = pd.Categorical(table["shipping_mode"], MODE_ORDER, ordered=True)
     table = table.sort_values("shipping_mode")
@@ -203,10 +214,11 @@ with tab2:
         }
     cost_now, cost_new = cost_what_if(orders, new_promise, a)
     total_now, total_new = sum(cost_now.values()), sum(cost_new.values())
-    a1, a2, a3 = st.columns(3)
-    a1.metric("Cost of late delivery today", f"${total_now / 1e3:,.0f}K / year")
-    a2.metric("With new promises", f"${total_new / 1e3:,.0f}K / year")
-    a3.metric("Annual saving", f"${(total_now - total_new) / 1e3:,.0f}K / year")
+    kpi_row([
+        ("Cost of late delivery today", f"${total_now / 1e3:,.0f}K / year"),
+        ("With new promises", f"${total_new / 1e3:,.0f}K / year"),
+        ("Annual saving", f"${(total_now - total_new) / 1e3:,.0f}K / year"),
+    ])
 
     comp = pd.DataFrame({"component": [COST_LABELS[c] for c in cost_now],
                          "Today": list(cost_now.values()), "With new promises": list(cost_new.values())})
@@ -219,15 +231,16 @@ with tab2:
     fig.update_layout(title="Annual cost by component", barmode="group",
                       legend=dict(traceorder="reversed"))
     fig.update_xaxes(tickprefix="$", range=[0, comp["Today"].max() * 1.25])
-    st.plotly_chart(style(fig, height=320), width="stretch")
+    st.plotly_chart(style(fig, height=320).update_layout(margin_r=45), width="stretch")
 
 # ---------------- Tab 3: profit ----------------
 with tab3:
     p = profit_leak(lines)
-    a, b, d = st.columns(3)
-    a.metric("Order lines sold at a loss", f"{p['loss_line_share']:.1%}")
-    b.metric("Money lost on those lines", f"${-p['loss_amount'] / 1e6:,.2f}M")
-    d.metric("Share of gross profit wiped out", f"{p['share_of_profit_wiped']:.0%}")
+    kpi_row([
+        ("Order lines sold at a loss", f"{p['loss_line_share']:.1%}"),
+        ("Money lost on those lines", f"${-p['loss_amount'] / 1e6:,.2f}M"),
+        ("Share of gross profit wiped out", f"{p['share_of_profit_wiped']:.0%}"),
+    ])
 
     left, right = st.columns(2)
     disc = margin_by_discount(lines)
