@@ -76,15 +76,52 @@ All four tabs can be filtered by month range, market, shipping mode, and custome
 
 ## How to run
 
-```bash
-# 1. Download "DataCo Smart Supply Chain for Big Data Analysis" from Kaggle
-#    and put DataCoSupplyChainDataset.csv in ./archive/
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+You need [Python](https://www.python.org/downloads/) 3.12 or newer. The data is already in this repo, so there is
+nothing else to download.
 
+**1. Get the code** (or click **Code → Download ZIP** on GitHub, unzip it, and open a terminal in that folder)
+
+```bash
+git clone https://github.com/edmond1473/supply-chain-performance-dashboard.git
+cd supply-chain-performance-dashboard
+```
+
+**2. Install and start**
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Windows (Command Prompt):
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The dashboard opens at http://localhost:8501. If Streamlit asks for an email the first time, just press Enter.
+Press `Ctrl+C` in the terminal to stop it.
+
+### Optional: rebuild the data from the raw file
+
+Only needed if you want to re-run the cleaning step. Download "DataCo Smart Supply Chain for Big Data Analysis"
+from Kaggle, put `DataCoSupplyChainDataset.csv` in `./archive/`, then:
+
+```bash
 python src/prepare_data.py     # clean the data: raw CSV -> data/processed/
-python src/analysis.py         # print all KPIs and findings
-streamlit run app.py           # open the dashboard at http://localhost:8501
+```
+
+To print all KPIs and findings in the terminal (works without the raw file):
+
+```bash
+python src/analysis.py
 ```
 
 ## Project structure
